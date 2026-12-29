@@ -1,0 +1,14 @@
+# 生成数据（可用 scripts/gen/gen_all.py 以固定种子重新生成）
+data/landing/
+
+# 运行日志与锁文件
+logs/
+tmp/
+
+# Python / IDE / OS
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
