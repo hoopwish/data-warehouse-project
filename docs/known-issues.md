@@ -26,10 +26,10 @@
 - 1,098 条真值来自生成器注入，规则设计时知道异常类型；**不能对外说「生产不漏报」**。
 - 回测只作为回归测试集；未知异常的发现需要契约型规则（不写死具体值）、数据剖析、量级/新鲜度监控、跨表对账共同覆盖。
 
-## 4. 看板截图过期
+## 4. 看板为草稿状态，未正式发布
 
-- 仓库暂无最新看板截图；此前截图是数据集改读 ADS 之前的版本（`pay_users` 合计 59,622，当前应为 59,671）。等 Docker/Superset 启动后重截并放入 `docs/images/`。
-- 看板当前为草稿状态（未发布），发布与导出待补。
+- 看板「电商交易日报」当前在 Superset 中为草稿（`published=False`），管理员可见；截图与导出包已更新（`docs/images/dashboard.jpeg`、`deploy/superset/dashboard_export.zip`）。
+- 下一步：需要时在看板界面点发布，并把发布状态写进导出。
 
 ## 5. 环境搭建脚本未入仓
 
@@ -42,12 +42,13 @@
 - ODS 目前按批次重刷全量 91 天（幂等覆盖）；真实生产需要日增量、迟到数据（如 12-01 才支付的 2 笔 11-30 订单）回刷影响分区、上下游依赖与补数流程。
 - 12 月尾巴（12-01 支付 2 笔 227.58；12-01 起退款 41 笔 2,696.62）被窗口截断，按发生日口径 12 月净收入为负（-2,286.26）——这是选「发生日」口径的必然结果，不是数据错误。
 
-## 7. 看板/调度定义未随仓库分发
+## 7. 平台定义已导出，但未做过「空环境导入验证」
 
-- Superset 的数据集、5 张图、看板定义存在 Superset 容器数据库中；DolphinScheduler 的 DAG 定义存在 DS 容器数据库中；`deploy/` 下暂无导出 JSON 或导入脚本。
-- 下一步：导出（去敏）到 `deploy/superset/`、`deploy/dolphinscheduler/` 并写导入说明。
+- 已导出：`deploy/superset/`（数据集/看板 JSON + 原生导入包 `dashboard_export.zip`）、`deploy/dolphinscheduler/`（工作流 `quality_closed_loop` 导出 JSON + 定时配置）；说明见 `deploy/README.md`。
+- 未验证：还没有在全新 Superset/DS 上实际导入走一遍。Superset 导出包中的数据库连接 URI、DS 导出里的项目/租户/Worker 分组需要按目标环境调整。
+- `docs/runbook.md` 与 `deploy/` 不包含本地容器的 compose 配置（见 #5）。
 
 ## 8. `sql/quality` 目录历史文件较多
 
 - `sql/quality` 下有 20 多个编号文件（早期试验、迁移、v1/v2 并行）；当前调度实际使用 `22_task1_final.sql`、`23_task2_final.sql`、`24_task3_final.sql`，R01–R10 在 `qualitysql/`。
-- 下一步：保留最终链路，把历史试验 SQL 移入 `archive/` 并在目录说明中标注。
+- 已补 `sql/quality/README.md` 逐类说明哪些是最终链路、哪些是过程文件；物理归档到 `archive/` 尚未做（为免误移影响复现，留待后续整理）。

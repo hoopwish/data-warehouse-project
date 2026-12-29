@@ -109,6 +109,10 @@ flowchart LR
 
 ## 看板
 
+![电商交易日报](docs/images/dashboard.jpeg)
+
+> 2026-12-29 实测截图：数据集 `bi_trade_daily` 直接查 `demo.ads_trade_daily`（91 行，`sum(pay_users)=59,671`，`sum(pay_amt)=4,555,899.43`，`sum(pay_orders)=63,966`）。
+
 Superset 数据集 `bi_trade_daily`（虚拟数据集）→ 5 张图 → 看板「电商交易日报」（id=1）：
 
 1. 支付金额趋势（日）
@@ -128,7 +132,7 @@ where dt between '2026-09-01' and '2026-11-30'
 order by dt
 ```
 
-> 看板截图待用当前 ADS 数据重截（旧截图为改读 ADS 之前版本，`pay_users` 合计 59,622，缺 49 人天）。
+看板定义与调度工作流导出在 `deploy/`（见 [deploy/README.md](deploy/README.md)）。
 
 ## 目录结构
 
@@ -150,10 +154,12 @@ order by dt
 │   ├── ads/ddl/              # ADS 建表 01 + 装载 02
 │   └── quality/              # 质量闭环表与 task1~3；qualitysql/R01~R10.sql 贴源规则
 ├── docs/
+│   ├── images/dashboard.jpeg # Superset 看板截图（2026-12-29）
 │   ├── metrics-dictionary.md # 12 指标口径字典（含全期/窗口两套值）
 │   ├── quality-truth-acceptance.md
 │   ├── runbook.md            # 环境与运行步骤
 │   └── known-issues.md       # 已知问题与后续计划
+├── deploy/                   # Superset 导出包 + DolphinScheduler 工作流导出
 ├── archive/                  # 历史版本（不参与当前链路）
 └── LICENSE
 ```
